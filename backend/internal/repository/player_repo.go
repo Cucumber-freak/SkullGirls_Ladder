@@ -74,7 +74,7 @@ func (r *PlayerRepo) GetLeaderboard(ctx context.Context, limit, offset int) ([]m
 	}
 	defer rows.Close()
 
-	var players []models.Player
+	players := []models.Player{}
 	for rows.Next() {
 		p, err := scanPlayer(rows)
 		if err != nil {

@@ -102,7 +102,7 @@ func scanMatch(rows pgx.Rows) (models.Match, error) {
 
 // collectMatches drains rows into a slice using scanMatch.
 func collectMatches(rows pgx.Rows) ([]models.Match, error) {
-	var matches []models.Match
+	matches := []models.Match{}
 	for rows.Next() {
 		m, err := scanMatch(rows)
 		if err != nil {

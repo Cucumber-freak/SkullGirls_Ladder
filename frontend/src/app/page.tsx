@@ -90,10 +90,10 @@ export default function Home() {
         )}
         {recentMatches.data && (
           <div className="flex flex-col gap-3">
-            {recentMatches.data.matches.length === 0 ? (
+            {(recentMatches.data.matches?.length ?? 0) === 0 ? (
               <p className="text-zinc-500">No matches played yet.</p>
             ) : (
-              recentMatches.data.matches.map((m) => (
+              recentMatches.data.matches?.map((m) => (
                 <MatchCard key={m.id} match={m} />
               ))
             )}
