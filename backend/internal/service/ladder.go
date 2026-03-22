@@ -21,7 +21,7 @@ func NewLadderService(players *repository.PlayerRepo, matches *repository.MatchR
 }
 
 // ProcessMatch validates players, computes Glicko-2 updates, and stores the result.
-func (s *LadderService) ProcessMatch(ctx context.Context, p1SteamID, p2SteamID, winnerSteamID string) (*models.Match, error) {
+func (s *LadderService) ProcessMatch(ctx context.Context, p1SteamID, p2SteamID, winnerSteamID, p1Char, p2Char string) (*models.Match, error) {
 	if p1SteamID == p2SteamID {
 		return nil, errors.New("cannot play against yourself")
 	}
@@ -62,6 +62,8 @@ func (s *LadderService) ProcessMatch(ctx context.Context, p1SteamID, p2SteamID, 
 		Player1SteamID:      p1SteamID,
 		Player2SteamID:      p2SteamID,
 		WinnerSteamID:       winnerSteamID,
+		Player1Character:    p1Char,
+		Player2Character:    p2Char,
 		Player1RatingBefore: p1.Rating,
 		Player2RatingBefore: p2.Rating,
 		Player1RatingAfter:  new1.Rating,
@@ -71,6 +73,7 @@ func (s *LadderService) ProcessMatch(ctx context.Context, p1SteamID, p2SteamID, 
 	if err := s.matches.Create(ctx, m); err != nil {
 		return nil, err
 	}
+
 
 	p1.Rating = new1.Rating
 	p1.RD = new1.RD

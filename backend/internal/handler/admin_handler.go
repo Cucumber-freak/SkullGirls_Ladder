@@ -53,7 +53,7 @@ func (h *AdminHandler) SubmitMatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	match, err := h.ladder.ProcessMatch(r.Context(), req.Player1SteamID, req.Player2SteamID, req.WinnerSteamID)
+	match, err := h.ladder.ProcessMatch(r.Context(), req.Player1SteamID, req.Player2SteamID, req.WinnerSteamID, req.Player1Character, req.Player2Character)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

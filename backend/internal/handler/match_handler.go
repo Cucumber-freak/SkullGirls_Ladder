@@ -31,7 +31,7 @@ func (h *MatchHandler) ReportMatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	match, err := h.ladder.ProcessMatch(r.Context(), steamID, req.OpponentSteamID, req.WinnerSteamID)
+	match, err := h.ladder.ProcessMatch(r.Context(), steamID, req.OpponentSteamID, req.WinnerSteamID, req.PlayerCharacter, req.OpponentCharacter)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

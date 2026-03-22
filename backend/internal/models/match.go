@@ -7,6 +7,8 @@ type Match struct {
 	Player1SteamID      string    `json:"player1_steam_id"`
 	Player2SteamID      string    `json:"player2_steam_id"`
 	WinnerSteamID       string    `json:"winner_steam_id"`
+	Player1Character    string    `json:"player1_character"`
+	Player2Character    string    `json:"player2_character"`
 	Player1RatingBefore float64   `json:"player1_rating_before"`
 	Player2RatingBefore float64   `json:"player2_rating_before"`
 	Player1RatingAfter  float64   `json:"player1_rating_after"`
@@ -20,15 +22,19 @@ type Match struct {
 
 // MatchRequest is the incoming payload for reporting a match.
 type MatchRequest struct {
-	OpponentSteamID string `json:"opponent_steam_id"`
-	WinnerSteamID   string `json:"winner_steam_id"`
+	OpponentSteamID  string `json:"opponent_steam_id"`
+	WinnerSteamID    string `json:"winner_steam_id"`
+	PlayerCharacter   string `json:"player_character"`
+	OpponentCharacter string `json:"opponent_character"`
 }
 
 // AdminMatchRequest allows admin to specify both players.
 type AdminMatchRequest struct {
-	Player1SteamID string `json:"player1_steam_id"`
-	Player2SteamID string `json:"player2_steam_id"`
-	WinnerSteamID  string `json:"winner_steam_id"`
+	Player1SteamID   string `json:"player1_steam_id"`
+	Player2SteamID   string `json:"player2_steam_id"`
+	WinnerSteamID    string `json:"winner_steam_id"`
+	Player1Character string `json:"player1_character"`
+	Player2Character string `json:"player2_character"`
 }
 
 // AdminPlayerRequest for manually adding a player.

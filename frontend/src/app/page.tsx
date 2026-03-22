@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { formatTimeAgo } from "@/lib/utils";
 import type { Match } from "@/lib/types";
+import { getCharacterIcon } from "@/lib/characters";
 
 function RatingDelta({ before, after }: { before: number; after: number }) {
   const delta = Math.round(after - before);
@@ -17,14 +18,28 @@ function MatchCard({ match }: { match: Match }) {
 
   return (
     <div className="flex items-center justify-between rounded-lg border border-purple-900/30 bg-zinc-900/60 px-4 py-3">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-        <span className={`font-semibold ${p1Won ? "text-purple-300" : "text-zinc-400"}`}>
-          {match.player1_name || match.player1_steam_id}
-        </span>
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <img
+            src={getCharacterIcon(match.player1_character)}
+            alt={match.player1_character}
+            className="h-8 w-8 object-contain"
+          />
+          <span className={`font-semibold ${p1Won ? "text-purple-300" : "text-zinc-400"}`}>
+            {match.player1_name || match.player1_steam_id}
+          </span>
+        </div>
         <span className="text-zinc-600 text-sm">vs</span>
-        <span className={`font-semibold ${!p1Won ? "text-purple-300" : "text-zinc-400"}`}>
-          {match.player2_name || match.player2_steam_id}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={`font-semibold ${!p1Won ? "text-purple-300" : "text-zinc-400"}`}>
+            {match.player2_name || match.player2_steam_id}
+          </span>
+          <img
+            src={getCharacterIcon(match.player2_character)}
+            alt={match.player2_character}
+            className="h-8 w-8 object-contain"
+          />
+        </div>
       </div>
       <div className="flex items-center gap-4 text-right">
         <div className="flex flex-col items-end gap-0.5">

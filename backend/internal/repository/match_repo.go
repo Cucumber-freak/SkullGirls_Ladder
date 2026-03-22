@@ -23,11 +23,13 @@ func (r *MatchRepo) Create(ctx context.Context, m *models.Match) error {
 	return r.DB.QueryRow(ctx,
 		`INSERT INTO matches
 			(player1_steam_id, player2_steam_id, winner_steam_id,
+			 player1_character, player2_character,
 			 player1_rating_before, player2_rating_before,
 			 player1_rating_after, player2_rating_after)
-		 VALUES ($1,$2,$3,$4,$5,$6,$7)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
 		 RETURNING id, created_at`,
 		m.Player1SteamID, m.Player2SteamID, m.WinnerSteamID,
+		m.Player1Character, m.Player2Character,
 		m.Player1RatingBefore, m.Player2RatingBefore,
 		m.Player1RatingAfter, m.Player2RatingAfter,
 	).Scan(&m.ID, &m.CreatedAt)
@@ -37,6 +39,7 @@ func (r *MatchRepo) Create(ctx context.Context, m *models.Match) error {
 func (r *MatchRepo) GetByPlayer(ctx context.Context, steamID string, limit int) ([]models.Match, error) {
 	rows, err := r.DB.Query(ctx,
 		`SELECT m.id, m.player1_steam_id, m.player2_steam_id, m.winner_steam_id,
+				m.player1_character, m.player2_character,
 				m.player1_rating_before, m.player2_rating_before,
 				m.player1_rating_after, m.player2_rating_after,
 				p1.display_name, p2.display_name,
@@ -60,6 +63,7 @@ func (r *MatchRepo) GetByPlayer(ctx context.Context, steamID string, limit int) 
 func (r *MatchRepo) GetRecent(ctx context.Context, limit int) ([]models.Match, error) {
 	rows, err := r.DB.Query(ctx,
 		`SELECT m.id, m.player1_steam_id, m.player2_steam_id, m.winner_steam_id,
+				m.player1_character, m.player2_character,
 				m.player1_rating_before, m.player2_rating_before,
 				m.player1_rating_after, m.player2_rating_after,
 				p1.display_name, p2.display_name,
@@ -91,6 +95,7 @@ func scanMatch(rows pgx.Rows) (models.Match, error) {
 	err := rows.Scan(
 		&m.ID,
 		&m.Player1SteamID, &m.Player2SteamID, &m.WinnerSteamID,
+		&m.Player1Character, &m.Player2Character,
 		&m.Player1RatingBefore, &m.Player2RatingBefore,
 		&m.Player1RatingAfter, &m.Player2RatingAfter,
 		&m.Player1Name, &m.Player2Name,
