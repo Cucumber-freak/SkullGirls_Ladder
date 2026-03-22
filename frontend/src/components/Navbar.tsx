@@ -14,8 +14,15 @@ export default function Navbar() {
   });
 
   const handleLogout = async () => {
-    await api.logout();
-    queryClient.invalidateQueries({ queryKey: ["me"] });
+    try {
+      await api.logout();
+      // Immediately clear the query data to update UI
+      queryClient.setQueryData(["me"], null);
+      // Then invalidate to ensure it stays cleared
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   return (
