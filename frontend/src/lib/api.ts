@@ -57,13 +57,15 @@ export const api = {
       }),
     }),
 
-  adminSubmitMatch: (p1: string, p2: string, winner: string) =>
+  adminSubmitMatch: (p1: string, p2: string, winner: string, p1Char: string, p2Char: string) =>
     fetchAPI<Match>(`/api/admin/matches`, {
       method: "POST",
       body: JSON.stringify({
         player1_steam_id: p1,
         player2_steam_id: p2,
         winner_steam_id: winner,
+        player1_character: p1Char,
+        player2_character: p2Char,
       }),
     }),
 

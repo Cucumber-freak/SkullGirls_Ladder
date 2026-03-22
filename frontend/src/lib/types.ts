@@ -17,6 +17,8 @@ export interface Match {
   player1_steam_id: string;
   player2_steam_id: string;
   winner_steam_id: string;
+  player1_character: string;
+  player2_character: string;
   player1_rating_before: number;
   player2_rating_before: number;
   player1_rating_after: number;

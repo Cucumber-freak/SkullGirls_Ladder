@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { SKULLGIRLS_CHARACTERS } from "@/lib/characters";
 
 function useFormState() {
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -87,10 +88,12 @@ function SubmitMatchForm() {
   const { message, setMessage } = useFormState();
   const [p1, setP1] = useState("");
   const [p2, setP2] = useState("");
+  const [p1Char, setP1Char] = useState<string>(SKULLGIRLS_CHARACTERS[0].id);
+  const [p2Char, setP2Char] = useState<string>(SKULLGIRLS_CHARACTERS[0].id);
   const [winner, setWinner] = useState("p1");
 
   const mutation = useMutation({
-    mutationFn: () => api.adminSubmitMatch(p1, p2, winner === "p1" ? p1 : p2),
+    mutationFn: () => api.adminSubmitMatch(p1, p2, winner === "p1" ? p1 : p2, p1Char, p2Char),
     onSuccess: () => {
       setMessage({ text: "Match submitted", error: false });
       qc.invalidateQueries({ queryKey: ["leaderboard"] });
@@ -109,8 +112,18 @@ function SubmitMatchForm() {
         }}
         className="flex flex-col gap-3"
       >
-        <input className={inputClass} placeholder="Player 1 Steam ID" value={p1} onChange={(e) => setP1(e.target.value)} required />
-        <input className={inputClass} placeholder="Player 2 Steam ID" value={p2} onChange={(e) => setP2(e.target.value)} required />
+        <div className="grid grid-cols-2 gap-3">
+          <input className={inputClass} placeholder="Player 1 Steam ID" value={p1} onChange={(e) => setP1(e.target.value)} required />
+          <select className={inputClass} value={p1Char} onChange={(e) => setP1Char(e.target.value)}>
+            {SKULLGIRLS_CHARACTERS.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <input className={inputClass} placeholder="Player 2 Steam ID" value={p2} onChange={(e) => setP2(e.target.value)} required />
+          <select className={inputClass} value={p2Char} onChange={(e) => setP2Char(e.target.value)}>
+            {SKULLGIRLS_CHARACTERS.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
         <select
           className={inputClass}
           value={winner}

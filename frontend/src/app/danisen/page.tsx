@@ -15,6 +15,8 @@ interface Player {
   rd: number;
   volatility: number;
   danisen_rank: number;
+  wins: number;
+  losses: number;
   created_at: string;
   last_updated: string;
 }
