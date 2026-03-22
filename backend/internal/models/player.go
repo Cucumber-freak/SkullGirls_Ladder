@@ -10,6 +10,8 @@ type Player struct {
 	RD          float64   `json:"rd"`
 	Volatility  float64   `json:"volatility"`
 	DanisenRank int       `json:"danisen_rank"`
+	Wins        int       `json:"wins"`
+	Losses      int       `json:"losses"`
 	CreatedAt   time.Time `json:"created_at"`
 	LastUpdated time.Time `json:"last_updated"`
 }

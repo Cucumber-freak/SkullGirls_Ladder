@@ -30,6 +30,8 @@ func scanPlayer(row pgx.Row) (*models.Player, error) {
 		&p.DanisenRank,
 		&p.CreatedAt,
 		&p.LastUpdated,
+		&p.Wins,
+		&p.Losses,
 	)
 	if err != nil {
 		return nil, err
@@ -39,8 +41,10 @@ func scanPlayer(row pgx.Row) (*models.Player, error) {
 
 func (r *PlayerRepo) GetByID(ctx context.Context, steamID string) (*models.Player, error) {
 	row := r.pool.QueryRow(ctx,
-		`SELECT steam_id, display_name, avatar_url, rating, rd, volatility, danisen_rank, created_at, last_updated
-		 FROM players WHERE steam_id = $1`, steamID)
+		`SELECT p.steam_id, p.display_name, p.avatar_url, p.rating, p.rd, p.volatility, p.danisen_rank, p.created_at, p.last_updated,
+		 (SELECT COUNT(*) FROM matches WHERE winner_steam_id = p.steam_id) as wins,
+		 (SELECT COUNT(*) FROM matches WHERE (player1_steam_id = p.steam_id OR player2_steam_id = p.steam_id) AND winner_steam_id != p.steam_id) as losses
+		 FROM players p WHERE p.steam_id = $1`, steamID)
 	p, err := scanPlayer(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -67,8 +71,10 @@ func (r *PlayerRepo) Update(ctx context.Context, player *models.Player) error {
 
 func (r *PlayerRepo) GetLeaderboard(ctx context.Context, limit, offset int) ([]models.Player, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT steam_id, display_name, avatar_url, rating, rd, volatility, danisen_rank, created_at, last_updated
-		 FROM players ORDER BY rating DESC LIMIT $1 OFFSET $2`, limit, offset)
+		`SELECT p.steam_id, p.display_name, p.avatar_url, p.rating, p.rd, p.volatility, p.danisen_rank, p.created_at, p.last_updated,
+		 (SELECT COUNT(*) FROM matches WHERE winner_steam_id = p.steam_id) as wins,
+		 (SELECT COUNT(*) FROM matches WHERE (player1_steam_id = p.steam_id OR player2_steam_id = p.steam_id) AND winner_steam_id != p.steam_id) as losses
+		 FROM players p ORDER BY p.rating DESC LIMIT $1 OFFSET $2`, limit, offset)
 	if err != nil {
 		return nil, err
 	}

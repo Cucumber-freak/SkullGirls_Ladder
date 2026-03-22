@@ -15,6 +15,8 @@ interface Player {
   rd: number;
   volatility: number;
   danisen_rank: number;
+  wins: number;
+  losses: number;
   created_at: string;
   last_updated: string;
 }
@@ -120,6 +122,9 @@ export default function PlayerPage() {
   const player = playerQuery.data;
   const matches = matchesQuery.data ?? [];
 
+  const totalGames = player.wins + player.losses;
+  const winRate = totalGames > 0 ? (player.wins / totalGames) * 100 : 0;
+
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12">
       {/* Player header */}
@@ -127,8 +132,11 @@ export default function PlayerPage() {
         <PlayerAvatar player={player} />
         <div>
           <h1 className="text-3xl font-bold text-white">{player.display_name}</h1>
-          <div className="mt-2">
+          <div className="mt-2 flex items-center gap-4">
             <DanisenBadge rating={player.rating} />
+            <span className="text-sm text-neutral-400">
+              {player.wins}W - {player.losses}L ({winRate.toFixed(1)}%)
+            </span>
           </div>
         </div>
       </div>
@@ -136,8 +144,8 @@ export default function PlayerPage() {
       {/* Stats card */}
       <div className="mb-10 grid grid-cols-2 gap-4 rounded-xl border border-neutral-800 bg-neutral-900 p-6 sm:grid-cols-4">
         <Stat label="Rating" value={Math.round(player.rating).toString()} />
-        <Stat label="RD" value={`±${Math.round(player.rd)}`} />
-        <Stat label="Volatility" value={player.volatility.toFixed(4)} />
+        <Stat label="Win Rate" value={`${winRate.toFixed(1)}%`} />
+        <Stat label="Total Matches" value={totalGames.toString()} />
         <Stat label="Member since" value={formatDate(player.created_at)} />
       </div>
 
