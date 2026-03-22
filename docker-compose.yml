@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skullgirls_ladder
+      POSTGRES_USER: ladder
+      POSTGRES_PASSWORD: ladder_dev_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgres://ladder:ladder_dev_pass@postgres:5432/skullgirls_ladder?sslmode=disable
+      PORT: "8080"
+      JWT_SECRET: dev-jwt-secret-change-in-production
+      STEAM_API_KEY: ${STEAM_API_KEY}
+      FRONTEND_URL: http://localhost:3000
+      BASE_URL: http://localhost:8080
+      ENABLE_ADMIN: "true"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+
+volumes:
+  pgdata:

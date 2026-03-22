@@ -1,0 +1,17 @@
+# Backend
+backend/server
+backend/server.log
+backend/server_err.log
+backend/.env
+
+# Frontend (covered by frontend/.gitignore, but just in case)
+frontend/node_modules/
+frontend/.next/
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+.idea

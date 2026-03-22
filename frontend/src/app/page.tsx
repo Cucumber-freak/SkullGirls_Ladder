@@ -1,0 +1,124 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { formatTimeAgo } from "@/lib/utils";
+import type { Match } from "@/lib/types";
+
+function RatingDelta({ before, after }: { before: number; after: number }) {
+  const delta = Math.round(after - before);
+  const sign = delta >= 0 ? "+" : "";
+  const color = delta >= 0 ? "text-green-400" : "text-red-400";
+  return <span className={`font-mono text-sm ${color}`}>{sign}{delta}</span>;
+}
+
+function MatchCard({ match }: { match: Match }) {
+  const p1Won = match.winner_steam_id === match.player1_steam_id;
+
+  return (
+    <div className="flex items-center justify-between rounded-lg border border-purple-900/30 bg-zinc-900/60 px-4 py-3">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+        <span className={`font-semibold ${p1Won ? "text-purple-300" : "text-zinc-400"}`}>
+          {match.player1_name || match.player1_steam_id}
+        </span>
+        <span className="text-zinc-600 text-sm">vs</span>
+        <span className={`font-semibold ${!p1Won ? "text-purple-300" : "text-zinc-400"}`}>
+          {match.player2_name || match.player2_steam_id}
+        </span>
+      </div>
+      <div className="flex items-center gap-4 text-right">
+        <div className="flex flex-col items-end gap-0.5">
+          <RatingDelta before={match.player1_rating_before} after={match.player1_rating_after} />
+          <RatingDelta before={match.player2_rating_before} after={match.player2_rating_after} />
+        </div>
+        <span className="text-xs text-zinc-500 w-16 text-right">
+          {formatTimeAgo(match.created_at)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export default function Home() {
+  const stats = useQuery({
+    queryKey: ["stats"],
+    queryFn: api.getStats,
+  });
+
+  const recentMatches = useQuery({
+    queryKey: ["recentMatches"],
+    queryFn: () => api.getRecentMatches(5),
+  });
+
+  return (
+    <div className="flex flex-col items-center px-4 py-12 sm:px-8">
+      {/* Hero */}
+      <section className="mb-12 max-w-2xl text-center">
+        <h1 className="mb-3 text-4xl font-extrabold tracking-tight text-purple-300 sm:text-5xl">
+          Skullgirls 2nd Encore Ranked Ladder
+        </h1>
+        <p className="text-lg text-zinc-400">
+          Competitive rankings powered by the Glicko-2 rating system with
+          Danisen ranks from 1st&nbsp;Dan to 15th&nbsp;Dan.
+        </p>
+      </section>
+
+      {/* Stats bar */}
+      <section className="mb-12 flex gap-6 sm:gap-10">
+        <StatCard
+          label="Players"
+          value={stats.data?.total_players}
+          loading={stats.isLoading}
+        />
+        <StatCard
+          label="Matches"
+          value={stats.data?.total_matches}
+          loading={stats.isLoading}
+        />
+      </section>
+
+      {/* Recent matches */}
+      <section className="w-full max-w-2xl">
+        <h2 className="mb-4 text-xl font-bold text-zinc-200">
+          Recent Matches
+        </h2>
+        {recentMatches.isLoading && (
+          <p className="text-zinc-500">Loading...</p>
+        )}
+        {recentMatches.isError && (
+          <p className="text-red-400">Failed to load recent matches.</p>
+        )}
+        {recentMatches.data && (
+          <div className="flex flex-col gap-3">
+            {recentMatches.data.matches.length === 0 ? (
+              <p className="text-zinc-500">No matches played yet.</p>
+            ) : (
+              recentMatches.data.matches.map((m) => (
+                <MatchCard key={m.id} match={m} />
+              ))
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  loading,
+}: {
+  label: string;
+  value?: number;
+  loading: boolean;
+}) {
+  return (
+    <div className="flex flex-col items-center rounded-lg border border-purple-900/40 bg-zinc-900/50 px-8 py-5">
+      <span className="text-3xl font-bold text-purple-400">
+        {loading ? "—" : (value ?? 0).toLocaleString()}
+      </span>
+      <span className="mt-1 text-sm text-zinc-400">{label}</span>
+    </div>
+  );
+}
