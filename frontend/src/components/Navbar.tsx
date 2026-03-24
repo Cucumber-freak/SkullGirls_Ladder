@@ -120,9 +120,25 @@ export default function Navbar() {
         </div>
 
         <div className="flex gap-6 text-sm">
-          <Link href="/" className="text-gray-300 hover:text-white whitespace-nowrap">Home</Link>
-          <Link href="/danisen" className="text-gray-300 hover:text-white whitespace-nowrap">Danisen</Link>
-          <Link href="/download" className="text-gray-300 hover:text-white whitespace-nowrap">Download</Link>
+          {[
+            { name: "Home", href: "/" },
+            { name: "Danisen", href: "/danisen" },
+            { name: "Download", href: "/download" }
+          ].map((link) => (
+            <motion.div
+              key={link.name}
+              whileHover={{ y: -2 }}
+              transition={{ type: "spring", stiffness: 400, damping: 10 }}
+            >
+              <Link 
+                href={link.href} 
+                className="text-gray-300 hover:text-white whitespace-nowrap transition-colors relative group"
+              >
+                {link.name}
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition-all group-hover:w-full" />
+              </Link>
+            </motion.div>
+          ))}
         </div>
       </div>
       <div className="flex items-center gap-3">

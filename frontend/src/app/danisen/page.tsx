@@ -2,10 +2,25 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { DanisenBadge, ratingToRank } from "@/components/DanisenBadge";
 import { rankName } from "@/lib/utils";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+
+const FADE_UP = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.3 }
+};
+
+const STAGGER_CONTAINER = {
+  animate: {
+    transition: {
+      staggerChildren: 0.05
+    }
+  }
+};
 
 interface Player {
   steam_id: string;
@@ -70,9 +85,12 @@ export default function DanisenPage() {
             </thead>
             <tbody className="divide-y divide-gray-800">
               {players.map((p, i) => (
-                <tr
+                <motion.tr
                   key={p.steam_id}
-                  className="transition-colors hover:bg-gray-800/50"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.02 }}
+                  className="transition-colors hover:bg-purple-900/10"
                 >
                   <td className="px-4 py-3 font-mono text-gray-500">
                     {i + 1}
@@ -83,7 +101,7 @@ export default function DanisenPage() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/player/${p.steam_id}`}
-                      className="font-medium text-fuchsia-300 hover:text-fuchsia-200 hover:underline"
+                      className="font-medium text-fuchsia-300 transition-colors hover:text-fuchsia-200 hover:underline decoration-fuchsia-500/50 underline-offset-4"
                     >
                       {p.display_name}
                     </Link>
@@ -97,7 +115,7 @@ export default function DanisenPage() {
                   <td className="px-4 py-3 text-right text-gray-400">
                     {new Date(p.last_updated).toLocaleDateString()}
                   </td>
-                </tr>
+                </motion.tr>
               ))}
               {players.length === 0 && (
                 <tr>
@@ -115,23 +133,30 @@ export default function DanisenPage() {
       )}
 
       {/* Rank threshold reference card */}
-      <section className="mt-10">
+      <section className="mt-10 pb-12">
         <h2 className="mb-4 text-xl font-semibold text-gray-300">
           Rank Thresholds
         </h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+        <motion.div 
+          initial="initial"
+          animate="animate"
+          variants={STAGGER_CONTAINER}
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5"
+        >
           {RANK_THRESHOLDS.map((t) => (
-            <div
+            <motion.div
               key={t.rank}
-              className="flex items-center gap-2 rounded border border-gray-800 bg-gray-900/40 px-3 py-2"
+              variants={FADE_UP}
+              whileHover={{ scale: 1.05, borderColor: "rgba(168, 85, 247, 0.4)", backgroundColor: "rgba(168, 85, 247, 0.05)" }}
+              className="flex items-center gap-2 rounded border border-gray-800 bg-gray-900/40 px-3 py-2 cursor-default transition-all"
             >
               <DanisenBadge rating={t.minRating} />
               <span className="text-xs text-gray-400">
                 {t.minRating}–{t.maxRating}
               </span>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
     </main>
   );
