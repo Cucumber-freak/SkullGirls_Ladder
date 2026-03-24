@@ -2,10 +2,26 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import { formatTimeAgo } from "@/lib/utils";
 import type { Match } from "@/lib/types";
 import { getCharacterIcon } from "@/lib/characters";
+
+// Константы для анимаций, чтобы код был чище
+const FADE_UP = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5, ease: "easeOut" }
+};
+
+const STAGGER_CONTAINER = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1 // Каждая дочерняя карточка будет появляться с задержкой 0.1с
+    }
+  }
+};
 
 function RatingDelta({ before, after }: { before: number; after: number }) {
   const delta = Math.round(after - before);
@@ -18,7 +34,11 @@ function MatchCard({ match }: { match: Match }) {
   const p1Won = match.winner_steam_id === match.player1_steam_id;
 
   return (
-    <div className="flex items-center justify-between rounded-lg border border-purple-900/30 bg-zinc-900/60 px-4 py-3">
+    <motion.div 
+      variants={FADE_UP} // Наследует анимацию появления
+      whileHover={{ scale: 1.02, backgroundColor: "rgba(39, 39, 42, 0.8)" }} // Эффект при наведении
+      className="flex items-center justify-between rounded-lg border border-purple-900/30 bg-zinc-900/60 px-4 py-3 cursor-default transition-colors"
+    >
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <img
@@ -61,7 +81,7 @@ function MatchCard({ match }: { match: Match }) {
           {formatTimeAgo(match.created_at)}
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -73,13 +93,18 @@ export default function Home() {
 
   const recentMatches = useQuery({
     queryKey: ["recentMatches"],
-    queryFn: () => api.getRecentMatches(5),
+    queryFn: () => api.getRecentMatches(10),
   });
 
   return (
     <div className="flex flex-col items-center px-4 py-12 sm:px-8">
-      {/* Hero */}
-      <section className="mb-12 max-w-2xl text-center">
+      {/* Hero Section */}
+      <motion.section 
+        initial="initial"
+        animate="animate"
+        variants={FADE_UP}
+        className="mb-12 max-w-2xl text-center"
+      >
         <h1 className="mb-3 text-4xl font-extrabold tracking-tight text-purple-300 sm:text-5xl">
           Skullgirls 2nd Encore Ranked Ladder
         </h1>
@@ -87,10 +112,15 @@ export default function Home() {
           Competitive rankings powered by the Glicko-2 rating system with
           Danisen ranks from 1st&nbsp;Dan to 15th&nbsp;Dan.
         </p>
-      </section>
+      </motion.section>
 
       {/* Stats bar */}
-      <section className="mb-12 flex gap-6 sm:gap-10">
+      <motion.section 
+        initial="initial"
+        animate="animate"
+        variants={STAGGER_CONTAINER}
+        className="mb-12 flex gap-6 sm:gap-10"
+      >
         <StatCard
           label="Players"
           value={stats.data?.total_players}
@@ -101,21 +131,30 @@ export default function Home() {
           value={stats.data?.total_matches}
           loading={stats.isLoading}
         />
-      </section>
+      </motion.section>
 
       {/* Recent matches */}
       <section className="w-full max-w-2xl">
-        <h2 className="mb-4 text-xl font-bold text-zinc-200">
+        <motion.h2 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="mb-4 text-xl font-bold text-zinc-200"
+        >
           Recent Matches
-        </h2>
+        </motion.h2>
+        
         {recentMatches.isLoading && (
           <p className="text-zinc-500">Loading...</p>
         )}
-        {recentMatches.isError && (
-          <p className="text-red-400">Failed to load recent matches.</p>
-        )}
+        
         {recentMatches.data && (
-          <div className="flex flex-col gap-3">
+          <motion.div 
+            initial="initial"
+            animate="animate"
+            variants={STAGGER_CONTAINER}
+            className="flex flex-col gap-3"
+          >
             {(recentMatches.data.matches?.length ?? 0) === 0 ? (
               <p className="text-zinc-500">No matches played yet.</p>
             ) : (
@@ -123,7 +162,7 @@ export default function Home() {
                 <MatchCard key={m.id} match={m} />
               ))
             )}
-          </div>
+          </motion.div>
         )}
       </section>
     </div>
@@ -140,11 +179,15 @@ function StatCard({
   loading: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-purple-900/40 bg-zinc-900/50 px-8 py-5">
+    <motion.div 
+      variants={FADE_UP} // Появится плавно в составе контейнера
+      whileHover={{ y: -5, borderColor: "rgba(168, 85, 247, 0.4)" }}
+      className="flex flex-col items-center rounded-lg border border-purple-900/40 bg-zinc-900/50 px-8 py-5 transition-colors"
+    >
       <span className="text-3xl font-bold text-purple-400">
         {loading ? "—" : (value ?? 0).toLocaleString()}
       </span>
       <span className="mt-1 text-sm text-zinc-400">{label}</span>
-    </div>
+    </motion.div>
   );
 }
