@@ -40,6 +40,9 @@ export const api = {
   getRecentMatches: (limit = 20) =>
     fetchAPI<MatchesResponse>(`/api/matches/recent?limit=${limit}`),
 
+  searchPlayers: (query: string) =>
+    fetchAPI<Player[]>(`/api/players/search?q=${encodeURIComponent(query)}`),
+
   getMe: () => fetchAPI<Player>(`/api/auth/me`),
 
   logout: () =>

@@ -55,6 +55,7 @@ func main() {
 
 	// Public routes
 	r.Get("/api/players", playerH.GetLeaderboard)
+	r.Get("/api/players/search", playerH.SearchPlayers)
 	r.Get("/api/players/{steamId}", playerH.GetPlayer)
 	r.Get("/api/players/{steamId}/matches", playerH.GetPlayerMatches)
 	r.Get("/api/stats", playerH.GetStats)

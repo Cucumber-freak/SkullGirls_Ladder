@@ -10,10 +10,10 @@ import (
 )
 
 type MatchHandler struct {
-	ladder *service.LadderService
+	ladder service.LadderService
 }
 
-func NewMatchHandler(ladder *service.LadderService) *MatchHandler {
+func NewMatchHandler(ladder service.LadderService) *MatchHandler {
 	return &MatchHandler{ladder: ladder}
 }
 

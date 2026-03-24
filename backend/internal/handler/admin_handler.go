@@ -12,11 +12,11 @@ import (
 )
 
 type AdminHandler struct {
-	ladder  *service.LadderService
-	players *repository.PlayerRepo
+	ladder  service.LadderService
+	players repository.PlayerRepository
 }
 
-func NewAdminHandler(ladder *service.LadderService, players *repository.PlayerRepo) *AdminHandler {
+func NewAdminHandler(ladder service.LadderService, players repository.PlayerRepository) *AdminHandler {
 	return &AdminHandler{ladder: ladder, players: players}
 }
 

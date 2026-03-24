@@ -11,17 +11,17 @@ import (
 )
 
 // LadderService orchestrates match processing, rating updates, and queries.
-type LadderService struct {
-	players *repository.PlayerRepo
-	matches *repository.MatchRepo
+type ladderService struct {
+	players repository.PlayerRepository
+	matches repository.MatchRepository
 }
 
-func NewLadderService(players *repository.PlayerRepo, matches *repository.MatchRepo) *LadderService {
-	return &LadderService{players: players, matches: matches}
+func NewLadderService(players repository.PlayerRepository, matches repository.MatchRepository) LadderService {
+	return &ladderService{players: players, matches: matches}
 }
 
 // ProcessMatch validates players, computes Glicko-2 updates, and stores the result.
-func (s *LadderService) ProcessMatch(ctx context.Context, p1SteamID, p2SteamID, winnerSteamID, p1Char, p2Char string) (*models.Match, error) {
+func (s *ladderService) ProcessMatch(ctx context.Context, p1SteamID, p2SteamID, winnerSteamID, p1Char, p2Char string) (*models.Match, error) {
 	if p1SteamID == p2SteamID {
 		return nil, errors.New("cannot play against yourself")
 	}
@@ -95,7 +95,7 @@ func (s *LadderService) ProcessMatch(ctx context.Context, p1SteamID, p2SteamID, 
 }
 
 // GetLeaderboard returns a page of players sorted by rating and the total count.
-func (s *LadderService) GetLeaderboard(ctx context.Context, limit, offset int) ([]models.Player, int64, error) {
+func (s *ladderService) GetLeaderboard(ctx context.Context, limit, offset int) ([]models.Player, int64, error) {
 	players, err := s.players.GetLeaderboard(ctx, limit, offset)
 	if err != nil {
 		return nil, 0, err
@@ -108,32 +108,42 @@ func (s *LadderService) GetLeaderboard(ctx context.Context, limit, offset int) (
 }
 
 // GetPlayer returns a single player by Steam ID.
-func (s *LadderService) GetPlayer(ctx context.Context, steamID string) (*models.Player, error) {
+func (s *ladderService) GetPlayer(ctx context.Context, steamID string) (*models.Player, error) {
 	return s.players.GetByID(ctx, steamID)
 }
 
 // GetPlayerMatches returns recent matches for a player.
-func (s *LadderService) GetPlayerMatches(ctx context.Context, steamID string, limit int) ([]models.Match, error) {
+func (s *ladderService) GetPlayerMatches(ctx context.Context, steamID string, limit int) ([]models.Match, error) {
 	return s.matches.GetByPlayer(ctx, steamID, limit)
 }
 
 // GetRecentMatches returns the most recent matches across all players.
-func (s *LadderService) GetRecentMatches(ctx context.Context, limit int) ([]models.Match, error) {
+func (s *ladderService) GetRecentMatches(ctx context.Context, limit int) ([]models.Match, error) {
 	return s.matches.GetRecent(ctx, limit)
 }
 
 // GetStats returns aggregate ladder statistics.
-func (s *LadderService) GetStats(ctx context.Context) (map[string]interface{}, error) {
+func (s *ladderService) GetStats(ctx context.Context) (map[string]interface{}, error) {
 	playerCount, err := s.players.Count(ctx)
 	if err != nil {
 		return nil, err
 	}
+
 	matchCount, err := s.matches.Count(ctx)
 	if err != nil {
 		return nil, err
 	}
+
 	return map[string]interface{}{
 		"total_players": playerCount,
 		"total_matches": matchCount,
 	}, nil
 }
+
+func (s *ladderService) SearchPlayers(ctx context.Context, query string) ([]models.Player, error) {
+	if query == "" {
+		return []models.Player{}, nil
+	}
+	return s.players.Search(ctx, query, 10)
+}
+

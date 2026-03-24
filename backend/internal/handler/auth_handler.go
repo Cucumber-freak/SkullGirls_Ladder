@@ -9,11 +9,11 @@ import (
 )
 
 type AuthHandler struct {
-	auth        *service.AuthService
+	auth        service.AuthService
 	frontendURL string
 }
 
-func NewAuthHandler(auth *service.AuthService, frontendURL string) *AuthHandler {
+func NewAuthHandler(auth service.AuthService, frontendURL string) *AuthHandler {
 	return &AuthHandler{auth: auth, frontendURL: frontendURL}
 }
 

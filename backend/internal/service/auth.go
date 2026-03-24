@@ -18,8 +18,8 @@ import (
 )
 
 // AuthService handles Steam OpenID authentication and JWT token management.
-type AuthService struct {
-	players        *repository.PlayerRepo
+type authService struct {
+	players        repository.PlayerRepository
 	jwtSecret      []byte
 	steamAPIKey    string
 	baseURL        string
@@ -27,8 +27,8 @@ type AuthService struct {
 	discoveryCache openid.DiscoveryCache
 }
 
-func NewAuthService(players *repository.PlayerRepo, jwtSecret, steamAPIKey, baseURL string) *AuthService {
-	return &AuthService{
+func NewAuthService(players repository.PlayerRepository, jwtSecret, steamAPIKey, baseURL string) AuthService {
+	return &authService{
 		players:        players,
 		jwtSecret:      []byte(jwtSecret),
 		steamAPIKey:    steamAPIKey,
@@ -39,7 +39,7 @@ func NewAuthService(players *repository.PlayerRepo, jwtSecret, steamAPIKey, base
 }
 
 // GetSteamLoginURL returns the Steam OpenID redirect URL.
-func (s *AuthService) GetSteamLoginURL() string {
+func (s *authService) GetSteamLoginURL() string {
 	callbackURL := s.baseURL + "/api/auth/steam/callback"
 	url, _ := openid.RedirectURL(
 		"https://steamcommunity.com/openid",
@@ -50,7 +50,7 @@ func (s *AuthService) GetSteamLoginURL() string {
 }
 
 // ValidateCallback verifies the Steam OpenID response and extracts the Steam ID.
-func (s *AuthService) ValidateCallback(r *http.Request) (string, error) {
+func (s *authService) ValidateCallback(r *http.Request) (string, error) {
 	fullURL := s.baseURL + r.RequestURI
 	id, err := openid.Verify(fullURL, s.discoveryCache, s.nonceStore)
 	if err != nil {
@@ -67,7 +67,7 @@ func (s *AuthService) ValidateCallback(r *http.Request) (string, error) {
 }
 
 // GetOrCreatePlayer fetches the player or creates a new one with profile from Steam.
-func (s *AuthService) GetOrCreatePlayer(ctx context.Context, steamID string) (*models.Player, error) {
+func (s *authService) GetOrCreatePlayer(ctx context.Context, steamID string) (*models.Player, error) {
 	p, err := s.players.GetByID(ctx, steamID)
 	if err != nil {
 		return nil, err
@@ -94,7 +94,7 @@ func (s *AuthService) GetOrCreatePlayer(ctx context.Context, steamID string) (*m
 }
 
 // GenerateJWT creates a signed JWT token for the given Steam ID.
-func (s *AuthService) GenerateJWT(steamID string) (string, error) {
+func (s *authService) GenerateJWT(steamID string) (string, error) {
 	claims := jwt.MapClaims{
 		"steam_id": steamID,
 		"exp":      time.Now().Add(7 * 24 * time.Hour).Unix(),
@@ -105,7 +105,7 @@ func (s *AuthService) GenerateJWT(steamID string) (string, error) {
 }
 
 // ValidateJWT parses and validates a JWT, returning the Steam ID.
-func (s *AuthService) ValidateJWT(tokenStr string) (string, error) {
+func (s *authService) ValidateJWT(tokenStr string) (string, error) {
 	token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
@@ -130,7 +130,7 @@ func (s *AuthService) ValidateJWT(tokenStr string) (string, error) {
 
 // fetchSteamProfile calls the Steam Web API to get a player's display name and avatar.
 // Falls back to steamID as display name on any error.
-func (s *AuthService) fetchSteamProfile(steamID string) (displayName, avatarURL string) {
+func (s *authService) fetchSteamProfile(steamID string) (displayName, avatarURL string) {
 	if s.steamAPIKey == "" {
 		return steamID, ""
 	}

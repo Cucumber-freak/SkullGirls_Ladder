@@ -108,3 +108,30 @@ func (r *PlayerRepo) ResetRating(ctx context.Context, steamID string) error {
 		 WHERE steam_id = $1`, steamID)
 	return err
 }
+
+func (r *PlayerRepo) Search(ctx context.Context, query string, limit int) ([]models.Player, error) {
+	// Search by display_name (case-insensitive) or steam_id
+	searchQuery := "%" + query + "%"
+	rows, err := r.pool.Query(ctx,
+		`SELECT p.steam_id, p.display_name, p.avatar_url, p.rating, p.rd, p.volatility, p.danisen_rank, p.created_at, p.last_updated,
+		 (SELECT COUNT(*) FROM matches WHERE winner_steam_id = p.steam_id) as wins,
+		 (SELECT COUNT(*) FROM matches WHERE (player1_steam_id = p.steam_id OR player2_steam_id = p.steam_id) AND winner_steam_id != p.steam_id) as losses
+		 FROM players p 
+		 WHERE p.display_name ILIKE $1 OR p.steam_id ILIKE $1
+		 ORDER BY p.rating DESC 
+		 LIMIT $2`, searchQuery, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	players := []models.Player{}
+	for rows.Next() {
+		p, err := scanPlayer(rows)
+		if err != nil {
+			return nil, err
+		}
+		players = append(players, *p)
+	}
+	return players, rows.Err()
+}

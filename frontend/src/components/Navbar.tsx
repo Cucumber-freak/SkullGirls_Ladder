@@ -1,24 +1,45 @@
 "use client";
 
 import Link from "next/link";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Player } from "@/lib/types";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showResults, setShowResults] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
+
   const { data: user } = useQuery<Player>({
     queryKey: ["me"],
     queryFn: api.getMe,
     retry: false,
   });
 
+  const { data: searchResults } = useQuery({
+    queryKey: ["search", searchQuery],
+    queryFn: () => api.searchPlayers(searchQuery),
+    enabled: searchQuery.length >= 2,
+  });
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowResults(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const handleLogout = async () => {
     try {
       await api.logout();
-      // Immediately clear the query data to update UI
       queryClient.setQueryData(["me"], null);
-      // Then invalidate to ensure it stays cleared
       await queryClient.invalidateQueries({ queryKey: ["me"] });
     } catch (error) {
       console.error("Logout failed:", error);
@@ -27,14 +48,60 @@ export default function Navbar() {
 
   return (
     <nav className="bg-[#16161e] border-b border-[#2a2a3a] px-6 py-3 flex items-center justify-between">
-      <div className="flex items-center gap-6">
-        <Link href="/" className="text-lg font-bold text-purple-400 hover:text-purple-300">
+      <div className="flex items-center gap-8 flex-1">
+        <Link href="/" className="text-lg font-bold text-purple-400 hover:text-purple-300 shrink-0">
           Skullgirls Ladder
         </Link>
-        <div className="flex gap-4 text-sm">
-          <Link href="/" className="text-gray-300 hover:text-white">Home</Link>
-          <Link href="/danisen" className="text-gray-300 hover:text-white">Danisen</Link>
-          <Link href="/download" className="text-gray-300 hover:text-white">Download</Link>
+        
+        {/* Search Bar */}
+        <div className="relative max-w-md w-full" ref={searchRef}>
+          <input
+            type="text"
+            placeholder="Search players by name or SteamID..."
+            className="w-full bg-[#1a1b26] border border-[#2a2a3a] rounded-md px-4 py-1.5 text-sm text-gray-200 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setShowResults(true);
+            }}
+            onFocus={() => setShowResults(true)}
+          />
+          
+          {showResults && searchQuery.length >= 2 && searchResults && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-[#1a1b26] border border-[#2a2a3a] rounded-md shadow-xl z-50 overflow-hidden max-h-80 overflow-y-auto">
+              {searchResults.length > 0 ? (
+                searchResults.map((player) => (
+                  <button
+                    key={player.steam_id}
+                    onClick={() => {
+                      router.push(`/player/${player.steam_id}`);
+                      setShowResults(false);
+                      setSearchQuery("");
+                    }}
+                    className="w-full px-4 py-2 text-left hover:bg-[#2a2a3a] flex items-center gap-3 transition-colors border-b border-[#2a2a3a] last:border-0"
+                  >
+                    <img 
+                      src={player.avatar_url || "/characters/unknown.png"} 
+                      alt="" 
+                      className="w-8 h-8 rounded-full bg-[#16161e]"
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-gray-200">{player.display_name}</span>
+                      <span className="text-xs text-gray-500">{player.steam_id}</span>
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <div className="px-4 py-3 text-sm text-gray-500 text-center">No players found</div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-6 text-sm">
+          <Link href="/" className="text-gray-300 hover:text-white whitespace-nowrap">Home</Link>
+          <Link href="/danisen" className="text-gray-300 hover:text-white whitespace-nowrap">Danisen</Link>
+          <Link href="/download" className="text-gray-300 hover:text-white whitespace-nowrap">Download</Link>
         </div>
       </div>
       <div className="flex items-center gap-3">

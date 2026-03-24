@@ -4,15 +4,16 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/dogwelder/go-glicko-ladder/internal/models"
 	"github.com/dogwelder/go-glicko-ladder/internal/service"
 	"github.com/go-chi/chi/v5"
 )
 
 type PlayerHandler struct {
-	ladder *service.LadderService
+	ladder service.LadderService
 }
 
-func NewPlayerHandler(ladder *service.LadderService) *PlayerHandler {
+func NewPlayerHandler(ladder service.LadderService) *PlayerHandler {
 	return &PlayerHandler{ladder: ladder}
 }
 
@@ -70,11 +71,26 @@ func (h *PlayerHandler) GetPlayerMatches(w http.ResponseWriter, r *http.Request)
 func (h *PlayerHandler) GetStats(w http.ResponseWriter, r *http.Request) {
 	stats, err := h.ladder.GetStats(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "failed to fetch stats")
+		writeError(w, http.StatusInternalServerError, "failed to get stats")
+		return
+	}
+	writeJSON(w, http.StatusOK, stats)
+}
+
+func (h *PlayerHandler) SearchPlayers(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query().Get("q")
+	if query == "" {
+		writeJSON(w, http.StatusOK, []models.Player{})
 		return
 	}
 
-	writeJSON(w, http.StatusOK, stats)
+	players, err := h.ladder.SearchPlayers(r.Context(), query)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to search players")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, players)
 }
 
 // queryInt parses an integer query parameter with a fallback default.
