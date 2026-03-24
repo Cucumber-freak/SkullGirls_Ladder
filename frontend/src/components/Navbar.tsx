@@ -6,6 +6,21 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Player } from "@/lib/types";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+
+const FADE_UP = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.2 }
+};
+
+const STAGGER_RESULTS = {
+  animate: {
+    transition: {
+      staggerChildren: 0.05
+    }
+  }
+};
 
 export default function Navbar() {
   const router = useRouter();
@@ -68,10 +83,16 @@ export default function Navbar() {
           />
           
           {showResults && searchQuery.length >= 2 && searchResults && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-[#1a1b26] border border-[#2a2a3a] rounded-md shadow-xl z-50 overflow-hidden max-h-80 overflow-y-auto">
+            <motion.div 
+              initial="initial"
+              animate="animate"
+              variants={STAGGER_RESULTS}
+              className="absolute top-full left-0 right-0 mt-2 bg-[#1a1b26] border border-[#2a2a3a] rounded-md shadow-xl z-50 overflow-hidden max-h-80 overflow-y-auto"
+            >
               {searchResults.length > 0 ? (
                 searchResults.map((player) => (
-                  <button
+                  <motion.button
+                    variants={FADE_UP}
                     key={player.steam_id}
                     onClick={() => {
                       router.push(`/player/${player.steam_id}`);
@@ -89,12 +110,12 @@ export default function Navbar() {
                       <span className="text-sm font-medium text-gray-200">{player.display_name}</span>
                       <span className="text-xs text-gray-500">{player.steam_id}</span>
                     </div>
-                  </button>
+                  </motion.button>
                 ))
               ) : (
                 <div className="px-4 py-3 text-sm text-gray-500 text-center">No players found</div>
               )}
-            </div>
+            </motion.div>
           )}
         </div>
 

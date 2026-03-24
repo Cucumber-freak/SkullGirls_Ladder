@@ -102,16 +102,22 @@ export default function Home() {
       <motion.section 
         initial="initial"
         animate="animate"
-        variants={FADE_UP}
+        variants={STAGGER_CONTAINER}
         className="mb-12 max-w-2xl text-center"
       >
-        <h1 className="mb-3 text-4xl font-extrabold tracking-tight text-purple-300 sm:text-5xl">
+        <motion.h1 
+          variants={FADE_UP}
+          className="mb-3 text-4xl font-extrabold tracking-tight text-purple-300 sm:text-5xl"
+        >
           Skullgirls 2nd Encore Ranked Ladder
-        </h1>
-        <p className="text-lg text-zinc-400">
+        </motion.h1>
+        <motion.p 
+          variants={FADE_UP}
+          className="text-lg text-zinc-400"
+        >
           Competitive rankings powered by the Glicko-2 rating system with
           Danisen ranks from 1st&nbsp;Dan to 15th&nbsp;Dan.
-        </p>
+        </motion.p>
       </motion.section>
 
       {/* Stats bar */}
