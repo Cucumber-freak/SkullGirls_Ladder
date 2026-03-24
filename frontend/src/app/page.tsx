@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import { formatTimeAgo } from "@/lib/utils";
 import type { Match } from "@/lib/types";
@@ -25,15 +26,25 @@ function MatchCard({ match }: { match: Match }) {
             alt={match.player1_character}
             className="h-8 w-8 object-contain"
           />
-          <span className={`font-semibold ${p1Won ? "text-purple-300" : "text-zinc-400"}`}>
+          <Link 
+            href={`/player/${match.player1_steam_id}`}
+            className={`font-semibold transition-colors hover:text-purple-400 hover:underline decoration-purple-500/50 underline-offset-4 ${
+              p1Won ? "text-purple-300" : "text-zinc-400"
+            }`}
+          >
             {match.player1_name || match.player1_steam_id}
-          </span>
+          </Link>
         </div>
         <span className="text-zinc-600 text-sm">vs</span>
         <div className="flex items-center gap-2">
-          <span className={`font-semibold ${!p1Won ? "text-purple-300" : "text-zinc-400"}`}>
+          <Link 
+            href={`/player/${match.player2_steam_id}`}
+            className={`font-semibold transition-colors hover:text-purple-400 hover:underline decoration-purple-500/50 underline-offset-4 ${
+              !p1Won ? "text-purple-300" : "text-zinc-400"
+            }`}
+          >
             {match.player2_name || match.player2_steam_id}
-          </span>
+          </Link>
           <img
             src={getCharacterIcon(match.player2_character)}
             alt={match.player2_character}
